@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack Counter</title>
+</head>
+<body>
+
+    <h1>Blackjack Card Counter</h1>
+    
+    <div class="output">
+        Count: <span id="count-display">{{ count }}</span>
+    </div>
+
+    <div class="grid-container">
+        <button onclick="sendCard('A')">A</button>
+        <button onclick="sendCard('2')">2</button>
+        <button onclick="sendCard('3')">3</button>
+        <button onclick="sendCard('4')">4</button>
+        <button onclick="sendCard('5')">5</button>
+        <button onclick="sendCard('6')">6</button>
+        <button onclick="sendCard('7')">7</button>
+        <button onclick="sendCard('8')">8</button>
+        <button onclick="sendCard('9')">9</button>
+        <button onclick="sendCard('10')">10</button>
+        <button onclick="sendCard('J')">J</button>
+        <button onclick="sendCard('Q')">Q</button>
+        <button onclick="sendCard('K')">K</button>
+    </div>
+
+    <button class="reset-btn" onclick="resetCounter()">Reset Counter</button>
+
+    <script>
+        // ฟังก์ชันส่งค่าไพ่ไปยัง Python
+        function sendCard(value) {
+            // เรียกใช้ API '/update_count' แบบ POST
+            fetch('/update_count', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                // แปลงข้อมูลเป็น JSON string เพื่อส่งไป
+                body: JSON.stringify({ card: value }),
+            })
+            .then(response => response.json()) // แปลงผลลัพธ์ที่ได้กลับมาเป็น Object
+            .then(data => {
+                // อัปเดตตัวเลขในหน้าเว็บทันที โดยไม่ต้องรีโหลด
+                document.getElementById('count-display').innerText = data.new_count;
+                
+                // (Optional) เปลี่ยนสีตัวเลขตามค่า บวก=เขียว, ลบ=แดง
+                updateColor(data.new_count);
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        // ฟังก์ชัน Reset ค่า
+        function resetCounter() {
+            fetch('/reset', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('count-display').innerText = data.new_count;
+                updateColor(data.new_count);
+            });
+        }
+
+        // ฟังก์ชันเปลี่ยนสีตัวเลขเพื่อความสวยงาม
+        function updateColor(val) {
+            const display = document.getElementById('count-display');
+            if (val > 0) display.style.color = 'green';
+            else if (val < 0) display.style.color = 'red';
+            else display.style.color = 'black';
+        }
+    </script>
+</body>
+</html>
