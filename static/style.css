@@ -1,0 +1,244 @@
+:root {
+    --bg-color: #1a1a1a;
+    --text-color: #f0f0f0;
+    --accent-color: #4CAF50; /* สีเขียวหลัก */
+    --accent-hover: #45a049;
+    --card-bg: #2d2d2d;
+    --btn-bg: #333;
+    --danger-color: #d32f2f; /* สีแดง */
+    --warning-color: #f57c00; /* สีส้ม */
+    --undo-color: #607D8B;    /* สีเทาฟ้า */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    /* ป้องกันการ Double Tap แล้วซูมในมือถือ */
+    touch-action: manipulation; 
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    height: 100vh; /* บังคับความสูงเท่าหน้าจอ */
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    overflow: hidden; /* ห้ามเลื่อนหน้าจอหลัก */
+}
+
+/* --- Header & Output Section --- */
+h1 {
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 5px;
+    color: var(--accent-color);
+    flex-shrink: 0;
+}
+
+.output {
+    display: flex;
+    justify-content: space-between;
+    background: var(--card-bg);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid #444;
+    flex-shrink: 0;
+}
+
+.output h2, .output h3 {
+    font-size: 0.95rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+#ev_list {
+    list-style: none;
+    font-size: 0.85rem;
+    color: #ccc;
+}
+
+/* --- Game Status (พื้นที่แสดงไพ่บนโต๊ะ) --- */
+.game-status {
+    display: flex;
+    gap: 8px;
+    flex-grow: 1; /* ยืดขยายกินพื้นที่ว่างทั้งหมด */
+    min-height: 0; /* ป้องกัน Flex item ล้นจอ */
+    margin-bottom: 10px;
+}
+
+.hand-box {
+    flex: 1;
+    background: #0f3d0f; /* สีเขียวสักหลาด */
+    border: 2px solid #2e7d32;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px;
+    position: relative;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+}
+
+.hand-title {
+    font-size: 0.8rem;
+    color: #a5d6a7;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.cards-display {
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    text-align: center;
+    flex-grow: 1;
+    width: 100%;
+    overflow-y: auto; /* เลื่อนเฉพาะในกล่องนี้ถ้าไพ่เยอะ */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    align-content: center;
+}
+
+.total-display {
+    font-weight: bold;
+    font-size: 1.1rem;
+    background: rgba(0,0,0,0.4);
+    width: 100%;
+    text-align: center;
+    padding: 4px 0;
+    border-radius: 6px;
+    margin-top: auto;
+}
+
+/* --- Controls Section --- */
+.grid-container {
+    flex-shrink: 0; /* ห้ามหดส่วนปุ่มกด */
+    background: transparent;
+}
+
+/* 1. Role Selector (Player/Banker) */
+#role {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px !important;
+}
+
+#role button {
+    flex: 1;
+    padding: 12px;
+    font-size: 1rem;
+    background: #2a2a2a;
+    border: 1px solid #555;
+    color: #888;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+/* สไตล์เมื่อปุ่มถูกเลือก (Active) */
+#role button:focus, #role button.active {
+    background: var(--accent-color);
+    color: white;
+    font-weight: bold;
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+}
+
+#role p { display: none; } /* ซ่อนข้อความ Select who... */
+
+/* 2. Keypad Grid (ปุ่มกดไพ่) */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.keypad button {
+    padding: 14px 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-family: 'Courier New', monospace; /* ฟอนต์เหมือนไพ่ */
+    
+    background: #ffffff; 
+    color: #222;
+    border: none;
+    border-radius: 8px;
+    
+    cursor: pointer;
+    box-shadow: 0 4px 0 #999; /* เงาด้านล่างปุ่ม */
+    transition: all 0.1s;
+}
+
+/* ปรับสีปุ่มหน้า 10, J, Q, K */
+.keypad button:nth-child(n+10) {
+    background: #f2f2f2;
+    color: #444;
+}
+
+/* Effect เวลากดปุ่มไพ่ */
+.keypad button:active {
+    background-color: var(--accent-color);
+    color: white;
+    transform: translateY(4px); /* ปุ่มยุบลง */
+    box-shadow: 0 0 0 #999; /* เงาหายไป */
+}
+
+/* 3. Footer Actions (3 ปุ่มล่างสุด) */
+.footer-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+}
+
+.footer-actions button {
+    flex: 1; /* แบ่งพื้นที่เท่ากัน 3 ส่วน */
+    padding: 12px 2px; /* ลด padding ข้างนิดนึงกันล้น */
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    
+    /* จัดการข้อความยาว */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.footer-actions button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+    opacity: 0.9;
+}
+
+/* สีเฉพาะปุ่มล่าง */
+.footer-actions button[onclick="undoLastAction()"] {
+    background: var(--undo-color);
+}
+
+.footer-actions button[onclick="resetGameRound()"] {
+    background: var(--warning-color);
+}
+
+.footer-actions button[onclick="resetCounter()"] {
+    background: var(--danger-color);
+}
+
+/* --- Responsive สำหรับจอเล็กมาก --- */
+@media (max-height: 650px) {
+    h1 { display: none; } /* ซ่อนหัวข้อ */
+    .keypad button { padding: 10px 0; font-size: 1.1rem; }
+    .output { padding: 5px 10px; }
+    .game-status { margin-bottom: 5px; }
+}

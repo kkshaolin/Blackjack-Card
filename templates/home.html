@@ -4,73 +4,75 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blackjack Counter</title>
+    <link rel="stylesheet" href="static/style.css">
 </head>
 <body>
 
     <h1>Blackjack Card Counter</h1>
-    
-    <div class="output">
-        Count: <span id="count-display">{{ count }}</span>
+
+    <section class="output">
+        <div id="count">
+            <h2>Hi-Lo Count: <span id="count-display">{{ count }}</span></h2>
+        </div>
+        <div id="markov">
+            <h3>Probability (EV):</h3>
+            <ul id="ev_list">
+                <li>Waiting for game start...</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="game-status">
+        <div id="dealer-box" class="hand-box">
+            <span class="hand-title">Dealer</span>
+            <div id="dealer-cards" class="cards-display">-</div>
+            <div id="dealer-total" class="total-display">Total: 0</div>
+        </div>
+
+        <div id="player-box" class="hand-box">
+            <span class="hand-title">My Hand</span>
+            <div id="player-cards" class="cards-display">-</div>
+            <div id="player-total" class="total-display">Total: 0</div>
+        </div>
+
+        <div id="other-box" class="hand-box">
+            <span class="hand-title">Others / Burned</span>
+            <div id="other-cards" class="cards-display">-</div>
+            <div class="total-display">(Counted only)</div>
+        </div>
+    </section>
+
+    <section class="grid-container">
+        <div id="role" style="margin-bottom: 15px;">
+            <p>Select who received the card:</p>
+            <button onclick="setRole('dealer')">Dealer</button>
+            <button onclick="setRole('player')">My Hand</button>
+            <button onclick="setRole('other')">Other</button>
+        </div>
+        <div class="keypad">
+            <button onclick="sendCard('A')">A</button>
+            <button onclick="sendCard('2')">2</button>
+            <button onclick="sendCard('3')">3</button>
+            <button onclick="sendCard('4')">4</button>
+            <button onclick="sendCard('5')">5</button>
+            <button onclick="sendCard('6')">6</button>
+            <button onclick="sendCard('7')">7</button>
+            <button onclick="sendCard('8')">8</button>
+            <button onclick="sendCard('9')">9</button>
+            <button onclick="sendCard('10')">10</button>
+            <button onclick="sendCard('J')">J</button>
+            <button onclick="sendCard('Q')">Q</button>
+            <button onclick="sendCard('K')">K</button>
+        </div>
+    </section>
+
+    <br>
+    <div class="footer-actions">
+    <button onclick="undoLastAction()">Undo</button>
+    <button onclick="resetGameRound()">Reset Round</button>
+    <button onclick="resetCounter()">New Shoe</button>
     </div>
 
-    <div class="grid-container">
-        <button onclick="sendCard('A')">A</button>
-        <button onclick="sendCard('2')">2</button>
-        <button onclick="sendCard('3')">3</button>
-        <button onclick="sendCard('4')">4</button>
-        <button onclick="sendCard('5')">5</button>
-        <button onclick="sendCard('6')">6</button>
-        <button onclick="sendCard('7')">7</button>
-        <button onclick="sendCard('8')">8</button>
-        <button onclick="sendCard('9')">9</button>
-        <button onclick="sendCard('10')">10</button>
-        <button onclick="sendCard('J')">J</button>
-        <button onclick="sendCard('Q')">Q</button>
-        <button onclick="sendCard('K')">K</button>
-    </div>
-
-    <button class="reset-btn" onclick="resetCounter()">Reset Counter</button>
-
-    <script>
-        // ฟังก์ชันส่งค่าไพ่ไปยัง Python
-        function sendCard(value) {
-            // เรียกใช้ API '/update_count' แบบ POST
-            fetch('/update_count', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                // แปลงข้อมูลเป็น JSON string เพื่อส่งไป
-                body: JSON.stringify({ card: value }),
-            })
-            .then(response => response.json()) // แปลงผลลัพธ์ที่ได้กลับมาเป็น Object
-            .then(data => {
-                // อัปเดตตัวเลขในหน้าเว็บทันที โดยไม่ต้องรีโหลด
-                document.getElementById('count-display').innerText = data.new_count;
-                
-                // (Optional) เปลี่ยนสีตัวเลขตามค่า บวก=เขียว, ลบ=แดง
-                updateColor(data.new_count);
-            })
-            .catch(error => console.error('Error:', error));
-        }
-
-        // ฟังก์ชัน Reset ค่า
-        function resetCounter() {
-            fetch('/reset', { method: 'POST' })
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('count-display').innerText = data.new_count;
-                updateColor(data.new_count);
-            });
-        }
-
-        // ฟังก์ชันเปลี่ยนสีตัวเลขเพื่อความสวยงาม
-        function updateColor(val) {
-            const display = document.getElementById('count-display');
-            if (val > 0) display.style.color = 'green';
-            else if (val < 0) display.style.color = 'red';
-            else display.style.color = 'black';
-        }
-    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
